@@ -57,10 +57,10 @@ typing \"har..\" produces \"हर।\", not \"हर्।\".")
 
 (map
  (starter
-  (".")  ("-") (";") ("!") ("~") ("#") ("$") ("*") ("]") ((C-#)) ((C-@))
+  (".")  ("-") (";") ("!") ("~") ("#") ("$") ("*") ((C-#)) ((C-@))
   ("0") ("1") ("2") ("3") ("4") ("5") ("6") ("7") ("8") ("9")
-  ("A") ("C") ("D") ("E") ("G") ("H") ("I") ("J") ("K") ("L")
-  ("M") ("N") ("O") ("R") ("S") ("T") ("U") ("Y")
+  ("A") ("B") ("C") ("D") ("E") ("G") ("H") ("I") ("J") ("K") ("L")
+  ("M") ("N") ("O") ("P") ("R") ("S") ("T") ("U") ("W") ("Y")
   ("a") ("b") ("c") ("d") ("e") ("f") ("g") ("h") ("i")
   ("j") ("k") ("l") ("m") ("n") ("o") ("p") ("q") ("r")
   ("s") ("t") ("u") ("v") ("w") ("x") ("y") ("z")
@@ -134,9 +134,8 @@ typing \"har..\" produces \"हर।\", not \"हर्।\".")
   ("B" "भ्")
   ("m" "म्")
   ("y" "य्")
-  ("Y" "य़्")            ; not in ITRANS Devanagari table
-  ("yh" "य़्")           ; not in ITRANS Devanagari table
-  (".y" "य़्")
+  ("yh" "य़्")           ; not in ITRANS Devanagari table
+  (".y" "य़्")
   ("r" "र्")
   ("NR" "णृ")
 
@@ -170,8 +169,8 @@ typing \"har..\" produces \"हर।\", not \"हर्।\".")
   ("ks" "क्स्")
   ("ksh" "क्ष्")
   ("LLL" "ळ्ळ्")
-  ("gH"  ॻ्)
-  ("jH"  ॼ्)
+  ("gH"  "ॻ्")
+  ("jH"  "ॼ्")
   ("DH"  "ॾ्")
   ("bH"  "ॿ्"))
 
@@ -202,6 +201,9 @@ typing \"har..\" produces \"हर।\", not \"हर्।\".")
   ("aa.c" "ऑ")
   ("oa" "ऑ")
   ("au" "औ")
+  ("W" "ॵ")
+  ("Y" "ꣾ")
+  ("ooe" "ॴ")
   ("RRI" "ॠ")			      ; not in ITRANS Devanagari table
   ("RR" "ॠ")			      ; not in ITRANS Devanagari table
   ("R^I" "ॠ")			      ; not in ITRANS Devanagari table
@@ -247,6 +249,9 @@ typing \"har..\" produces \"हर।\", not \"हर्।\".")
   (".oa" "ॉ")
   (".Au" "ौ")
   (".aau" "ौ")
+  (".W" "ॏ")
+  (".Y" "ꣿ")
+  (".ooe" "ऻ")
   (".RR" "ॄ")	      ; not in ITRANS Devanagari table
   (".RRI" "ॄ")	      ; not in ITRANS Devanagari table
   (".R^I" "ॄ")	      ; not in ITRANS Devanagari table
@@ -308,6 +313,9 @@ typing \"har..\" produces \"हर।\", not \"हर्।\".")
   ("oa" (delete @-) "ॉ")
   ("aa.c" (delete @-) "ॉ")
   ("au" (delete @-) "ौ")
+  ("W" (delete @-) "ॏ")
+  ("Y" (delete @-) "ꣿ")
+  ("ooe" (delete @-) "ऻ")
   ("RR" (delete @-) "ॄ")	      ; not in ITRANS Devanagari table
   ("RRI" (delete @-) "ॄ")	      ; not in ITRANS Devanagari table
   ("R^I" (delete @-) "ॄ")	      ; not in ITRANS Devanagari table

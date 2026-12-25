@@ -14,7 +14,7 @@
 ;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
 ;; Lesser General Public License for more details.
 
-;; You should have received a copy of the GNU General Public License
+;; You should have received a copy of the GNU Lesser General Public License
 ;; along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 ;; This file is branched from hi-itrans.mim.
@@ -32,8 +32,10 @@ sequences such as the below.
   nk->ङ्क्, nkh->ङ्ख्, ng->ङ्ग्, ngh->ङ्घ्
   nch->ञ्च्, nCh->ञ्छ्, nc->ञ्च्, nC->ञ्छ्, nchh->ञ्छ्,
   nj->ञ्ज्, njh->ञ्झ्, nT->ण्ट्, nTh->ण्ठ्, nD->ण्ड्, nDh->ण्ढ्
-  c->च्, C->छ्, z->श्, S->ष्, jn->ज्ञ्, R->ऋ
-  _->॒, ''->॑
+  c->च्, C->छ्, z->ज़्, S->ष्, jn->ज्ञ्, R->ऋ
+  _->॒, ''->᳓, '''->᳙, !!->॑
+  W->ॵ/.W->ॏ, Y->ꣾ/.Y->ꣿ, ooe->ॴ/.ooe->ऻ
+  .s->. (literal period), .d->· (middle dot)
 
 Basic ITRANS references - https://www.aczoom.com/itrans/html/dvnc/node3.html
 
@@ -46,10 +48,10 @@ For motivations and further details, see description of hi-itrans.mim.")
 
 (map
  (starter
-  (".") ("-") (";") ("!") ("~") ("#") ("$") ("*") ("]") ((C-#)) ((C-@))
+  (".") ("-") (";") ("!") ("~") ("#") ("$") ("*") ((C-#)) ((C-@))
   ("0") ("1") ("2") ("3") ("4") ("5") ("6") ("7") ("8") ("9")
-  ("A") ("C") ("D") ("E") ("G") ("H") ("I") ("J") ("K") ("L")
-  ("M") ("N") ("O") ("R") ("S") ("T") ("U") ("Y")
+  ("A") ("B") ("C") ("D") ("E") ("G") ("H") ("I") ("J") ("K") ("L")
+  ("M") ("N") ("O") ("P") ("R") ("S") ("T") ("U") ("W") ("Y")
   ("a") ("b") ("c") ("d") ("e") ("f") ("g") ("h") ("i")
   ("j") ("k") ("l") ("m") ("n") ("o") ("p") ("q") ("r")
   ("s") ("t") ("u") ("v") ("w") ("x") ("y") ("z")
@@ -64,7 +66,7 @@ For motivations and further details, see description of hi-itrans.mim.")
   ("gh" "घ्")
   ("G" "घ्")
   (".k" "क़्")
-  ("q" "क़्")
+  ("q" "क़्")
   (".kh" "ख़्")
   (".K" "ख़्")
   (".g" "ग़्")
@@ -123,9 +125,8 @@ For motivations and further details, see description of hi-itrans.mim.")
   ("B" "भ्")
   ("m" "म्")
   ("y" "य्")
-  ("Y" "य़्")            ; not in ITRANS Devanagari table
-  ("yh" "य़्")           ; not in ITRANS Devanagari table
-  (".y" "य़्")
+  ("yh" "य़्")           ; not in ITRANS Devanagari table
+  (".y" "य़्")
   ("r" "र्")
   ("NR" "णृ")
 
@@ -143,7 +144,7 @@ For motivations and further details, see description of hi-itrans.mim.")
   ("v" "व्")
   ("w" "व्")
   ("sh" "श्")
-  ("z" "ज़्")
+  ("z" "ज़्")
   (".j" "ज़्")
 ;  ("z" "श्")
   ("S" "ष्")
@@ -153,15 +154,14 @@ For motivations and further details, see description of hi-itrans.mim.")
   ("h" "ह्")
   ("jn" "ज्ञ्")
   ("j~n" "ज्ञ्")
-  ("jn" "ज्ञ्")
   ("GY" "ज्ञ्")
 ; ("dny" "ज्ञ्")		      ; not in ITRANS Devanagari table. messes with dn.
   ("x" "क्ष्")
   ("ks" "क्स्")
   ("ksh" "क्ष्")
   ("LLL" "ळ्ळ्")
-  ("gH"  ॻ्)
-  ("jH"  ॼ्)
+  ("gH"  "ॻ्")
+  ("jH"  "ॼ्")
   ("DH"  "ॾ्")
   ("bH"  "ॿ्"))
 
@@ -194,6 +194,9 @@ For motivations and further details, see description of hi-itrans.mim.")
   ("oa" "ऑ")
   ("Au" "औ")
   ("aau" "औ")
+  ("W" "ॵ")
+  ("Y" "ꣾ")
+  ("ooe" "ॴ")
   ("RRI" "ॠ")			      ; not in ITRANS Devanagari table
   ("RR" "ॠ")			      ; not in ITRANS Devanagari table
   ("R^I" "ॠ")			      ; not in ITRANS Devanagari table
@@ -202,12 +205,15 @@ For motivations and further details, see description of hi-itrans.mim.")
   ("nR" "नृ")			      ; To compensate for nRH shortcut
   ("nRR" "नॄ")
   (".N" "ँ")
+  ("MM" "ँ")
   (".n" "ं")
   ("M" "ं")
   ("H" "ः")
   ("kH" "ᳵ")
   ("pH" "ᳶ")
   (".a" "ऽ")
+  (".d" "·")           ; middle dot for editorial sandhi split
+  (".s" ".")           ; literal ASCII dot without triggering danda
   (".h" "्")
   ;; Below we add some keys so as to be able to type mAtrA-s without a
   ;; preceding consonant. This is especially useful for searching
@@ -239,6 +245,9 @@ For motivations and further details, see description of hi-itrans.mim.")
   (".oa" "ॉ")
   (".Au" "ौ")
   (".aau" "ौ")
+  (".W" "ॏ")
+  (".Y" "ꣿ")
+  (".ooe" "ऻ")
   (".RR" "ॄ")	      ; not in ITRANS Devanagari table
   (".RRI" "ॄ")	      ; not in ITRANS Devanagari table
   (".R^I" "ॄ")	      ; not in ITRANS Devanagari table
@@ -302,6 +311,9 @@ For motivations and further details, see description of hi-itrans.mim.")
   ("oa" (delete @-) "ॉ")
   ("Au" (delete @-) "ौ")
   ("aau" (delete @-) "ौ")
+  ("W" (delete @-) "ॏ")
+  ("Y" (delete @-) "ꣿ")
+  ("ooe" (delete @-) "ऻ")
   ("RR" (delete @-) "ॄ")	      ; not in ITRANS Devanagari table
   ("RRI" (delete @-) "ॄ")	      ; not in ITRANS Devanagari table
   ("R^I" (delete @-) "ॄ")	      ; not in ITRANS Devanagari table

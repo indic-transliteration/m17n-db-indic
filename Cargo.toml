@@ -1,0 +1,10 @@
+[package]
+name = "m17n_db_indic_check"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "S-expression linter and libm17n runtime keystroke tester for m17n-db-indic .mim files."
+
+[[bin]]
+name = "mim-check"
+path = "src/bin/mim_check.rs"
