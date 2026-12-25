@@ -35,7 +35,6 @@ sequences such as the below.
   c->च्, C->छ्, z->ज़्, S->ष्, jn->ज्ञ्, R->ऋ
   _->॒, ''->᳓, '''->᳙, !!->॑
   W->ॵ/.W->ॏ, Y->ꣾ/.Y->ꣿ, ooe->ॴ/.ooe->ऻ
-  .s->. (literal period), .d->· (middle dot)
 
 Basic ITRANS references - https://www.aczoom.com/itrans/html/dvnc/node3.html
 
@@ -211,8 +210,6 @@ For motivations and further details, see description of hi-itrans.mim.")
   ("kH" "ᳵ")
   ("pH" "ᳶ")
   (".a" "ऽ")
-  (".d" "·")           ; middle dot for editorial sandhi split
-  (".s" ".")           ; literal ASCII dot without triggering danda
   (".h" "्")
   ;; Below we add some keys so as to be able to type mAtrA-s without a
   ;; preceding consonant. This is especially useful for searching
