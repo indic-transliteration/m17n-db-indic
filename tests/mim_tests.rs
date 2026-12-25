@@ -81,7 +81,7 @@ fn libm17n_runtime_smoke_tests() {
         (&[".", "o", "o", "e"], "ऻ"),
         (&["k", "a", ".", "N"], "कँ"),
         (&["k", "a", ".", "n"], "कं"),
-        (&["k", "a", "M", "M"], "कँ"),
+        (&["k", "a", "M"], "कं"),
         (&["[", "k", "a", "]"], "[क]"),
         (&["[", "k", "a", ".", "]"], "[क।]"),
         (&["k", "a", "]"], "क]"),
@@ -167,4 +167,12 @@ fn libm17n_runtime_smoke_tests() {
         assert_eq!(got[0], exp_g, "{lang}-{im} gHa");
         assert_eq!(got[1], exp_j, "{lang}-{im} jHa");
     }
+
+    // Regression: typing M must commit 'ं' immediately (filter == 0) without lingering in preedit.
+    let seq = [
+        "k", "i", "m", "a", "r", "t", "h", "a", " ", "j", "A", "t", "a", "H",
+        "Left", "Left", "Left", "Left", "Left", "M",
+    ];
+    let events = m17n_db_indic_check::runtime::eval_key_events(repo, "sa", "vedic-itrans", &seq).unwrap();
+    assert_eq!(events.last().unwrap(), &("ं".to_string(), 0));
 }

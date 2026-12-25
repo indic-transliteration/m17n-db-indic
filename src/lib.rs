@@ -423,6 +423,73 @@ pub mod runtime {
         }
     }
 
+    /// Evaluate a single keystroke sequence without sending a trailing flush key,
+    /// returning `(committed_text, final_filter_ret)` for each key.
+    pub fn eval_key_events(
+        repo_dir: &Path,
+        lang: &str,
+        name: &str,
+        keys: &[&str],
+    ) -> Result<Vec<(String, i32)>, String> {
+        let _guard = M17N_LOCK.lock().map_err(|e| e.to_string())?;
+        let api = get_api(repo_dir)?;
+        let c_lang = CString::new(lang).map_err(|e| e.to_string())?;
+        let c_name = CString::new(name).map_err(|e| e.to_string())?;
+
+        unsafe {
+            let cache = OPEN_IMS.get_or_init(|| Mutex::new(HashMap::new()));
+            let mut map = cache.lock().map_err(|e| e.to_string())?;
+            let key = (lang.to_string(), name.to_string());
+            let im = if let Some(&ptr) = map.get(&key) {
+                ptr as *mut c_void
+            } else {
+                let opened = (api.minput_open_im)(
+                    (api.msymbol)(c_lang.as_ptr()),
+                    (api.msymbol)(c_name.as_ptr()),
+                    std::ptr::null_mut(),
+                );
+                if opened.is_null() {
+                    return Err(format!("minput_open_im failed for {lang}-{name}"));
+                }
+                map.insert(key, opened as usize);
+                opened
+            };
+            drop(map);
+
+            let ic = (api.minput_create_ic)(im, std::ptr::null_mut());
+            if ic.is_null() {
+                return Err(format!("minput_create_ic failed for {lang}-{name}"));
+            }
+
+            (api.minput_reset_ic)(ic);
+            let mut events = Vec::with_capacity(keys.len());
+            for &k in keys {
+                let c_key = CString::new(k).map_err(|e| e.to_string())?;
+                let sym = (api.msymbol)(c_key.as_ptr());
+                let f = (api.minput_filter)(ic, sym, std::ptr::null_mut());
+                let mut out = String::new();
+                if f == 0 {
+                    let mt = (api.mtext)();
+                    let lret = (api.minput_lookup)(ic, sym, std::ptr::null_mut(), mt);
+                    let len = (api.mtext_len)(mt);
+                    for idx in 0..len {
+                        let ch = (api.mtext_ref_char)(mt, idx) as u32;
+                        if let Some(c) = char::from_u32(ch) {
+                            out.push(c);
+                        }
+                    }
+                    (api.m17n_object_unref)(mt);
+                    if lret != 0 && k.chars().count() == 1 {
+                        out.push_str(k);
+                    }
+                }
+                events.push((out, f));
+            }
+            (api.minput_destroy_ic)(ic);
+            Ok(events)
+        }
+    }
+
     /// Evaluate a list of keystroke sequences against `(input-method <lang> <name>)`.
     pub fn eval_sequences(
         repo_dir: &Path,

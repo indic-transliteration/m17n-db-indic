@@ -205,7 +205,6 @@ For motivations and further details, see description of hi-itrans.mim.")
   ("nR" "नृ")			      ; To compensate for nRH shortcut
   ("nRR" "नॄ")
   (".N" "ँ")
-  ("MM" "ँ")
   (".n" "ं")
   ("M" "ं")
   ("H" "ः")
