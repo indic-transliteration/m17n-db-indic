@@ -279,7 +279,7 @@ For motivations and further details, see description of hi-itrans.mim.")
   ((KP_9) "९"))
 
  (dependent
-  ("a" (delete @-) "")
+  ("a" (delete @-))
   ("aa" (delete @-) "ा")
   ("A" (delete @-) "ा")
   ("i" (delete @-) "ि")

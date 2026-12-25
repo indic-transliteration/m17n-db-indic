@@ -134,6 +134,31 @@ pub struct MimLintReport {
     pub long_description_lines: Vec<(usize, usize)>,
 }
 
+/// Extract `(map ...)` sections from a `.mim` file keyed by section name.
+pub fn extract_maps(path: &Path) -> Result<BTreeMap<String, Vec<Sexp>>, String> {
+    let content = fs::read_to_string(path).map_err(|e| e.to_string())?;
+    let forms = parse_sexps(&content)?;
+    let mut maps = BTreeMap::new();
+    for form in forms {
+        let Sexp::List(items) = form else { continue };
+        if !matches!(items.first(), Some(Sexp::Sym(s)) if s == "map") {
+            continue;
+        }
+        for sec in items.into_iter().skip(1) {
+            let Sexp::List(mut sec_items) = sec else {
+                continue;
+            };
+            if sec_items.is_empty() {
+                continue;
+            }
+            if let Sexp::Sym(sec_name) = sec_items.remove(0) {
+                maps.insert(sec_name, sec_items);
+            }
+        }
+    }
+    Ok(maps)
+}
+
 fn is_valid_char_literal(sym: &str) -> bool {
     sym.starts_with('?') || sym.starts_with("0x") || sym.starts_with("0X")
 }

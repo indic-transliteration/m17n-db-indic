@@ -225,7 +225,7 @@ on 18 Aug 2005.
   ((C-@) "‍"))				; not in ITRANS Kannada table
 
  (dependent
-  ("a" (delete @-) "")
+  ("a" (delete @-))
   ("aa" (delete @-) "ಾ")
   ("A" (delete @-) "ಾ")
   ("i" (delete @-) "ಿ")

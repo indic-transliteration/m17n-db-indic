@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use m17n_db_indic_check::lint_mim_file;
+use m17n_db_indic_check::{extract_maps, lint_mim_file};
 
 fn repo_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -51,6 +51,28 @@ fn sa_vedic_and_hi_itrans_clean_of_starters_dups_and_long_desc() {
     }
 }
 
+#[test]
+fn hi_itrans_and_sa_vedic_itrans_shared_maps_in_sync() {
+    let hi_maps = extract_maps(&repo_root().join("hi-itrans.mim")).unwrap();
+    let sa_maps = extract_maps(&repo_root().join("sa-vedic-itrans.mim")).unwrap();
+    for sec in [
+        "starter",
+        "consonant",
+        "digit",
+        "dot",
+        "eo-dot-c",
+        "danda",
+        "commit-key",
+        "backspace",
+    ] {
+        assert_eq!(
+            hi_maps.get(sec),
+            sa_maps.get(sec),
+            "shared map [{sec}] drifted between hi-itrans.mim and sa-vedic-itrans.mim"
+        );
+    }
+}
+
 #[cfg(target_os = "linux")]
 #[test]
 fn libm17n_runtime_smoke_tests() {
@@ -96,25 +118,8 @@ fn libm17n_runtime_smoke_tests() {
         assert_eq!(actual, expected, "sa-vedic-itrans {seq:?}");
     }
 
-    let sa_itrans_cases: &[(&[&str], &str)] = &[
-        (&["W"], "ॵ"),
-        (&["k", "W"], "कॏ"),
-        (&["Y"], "ꣾ"),
-        (&["k", "Y"], "कꣿ"),
-        (&["o", "o", "e"], "ॴ"),
-        (&["k", "o", "o", "e"], "कऻ"),
-        (&["B", "a"], "भ"),
-        (&["P", "a"], "फ"),
-        (&["g", "H", "a"], "ॻ"),
-        (&["j", "H", "a"], "ॼ"),
-    ];
-    let seqs: Vec<&[&str]> = sa_itrans_cases.iter().map(|c| c.0).collect();
-    let got = eval_sequences(repo, "sa", "itrans", &seqs).unwrap();
-    for ((seq, expected), actual) in sa_itrans_cases.iter().zip(got.iter()) {
-        assert_eq!(actual, expected, "sa-itrans {seq:?}");
-    }
-
     let hi_itrans_cases: &[(&[&str], &str)] = &[
+        (&["k", "a"], "क"),
         (&["W"], "ॵ"),
         (&["k", "W"], "कॏ"),
         (&[".", "W"], "ॏ"),
@@ -139,6 +144,26 @@ fn libm17n_runtime_smoke_tests() {
         assert_eq!(actual, expected, "hi-itrans {seq:?}");
     }
 
+    // Also verifies sa-itrans still works when opened and typed *after* hi-itrans.
+    let sa_itrans_cases: &[(&[&str], &str)] = &[
+        (&["k", "a"], "क"),
+        (&["W"], "ॵ"),
+        (&["k", "W"], "कॏ"),
+        (&["Y"], "ꣾ"),
+        (&["k", "Y"], "कꣿ"),
+        (&["o", "o", "e"], "ॴ"),
+        (&["k", "o", "o", "e"], "कऻ"),
+        (&["B", "a"], "भ"),
+        (&["P", "a"], "फ"),
+        (&["g", "H", "a"], "ॻ"),
+        (&["j", "H", "a"], "ॼ"),
+    ];
+    let seqs: Vec<&[&str]> = sa_itrans_cases.iter().map(|c| c.0).collect();
+    let got = eval_sequences(repo, "sa", "itrans", &seqs).unwrap();
+    for ((seq, expected), actual) in sa_itrans_cases.iter().zip(got.iter()) {
+        assert_eq!(actual, expected, "sa-itrans {seq:?}");
+    }
+
     let hi_opti_cases: &[(&[&str], &str)] = &[
         (&["W"], "ॵ"),
         (&["k", "W"], "कॏ"),
@@ -155,15 +180,24 @@ fn libm17n_runtime_smoke_tests() {
         assert_eq!(actual, expected, "hi-optitransv2 {seq:?}");
     }
 
-    for (lang, im, exp_g, exp_j) in [
-        ("hi", "brahmi-itrans", "𑀕", "𑀚"),
-        ("ks", "sharada-itrans", "𑆓", "𑆘"),
-        ("mr", "modi-itrans", "𑘐", "𑘕"),
-        ("sa", "grantha-itrans", "𑌗", "𑌜"),
+    for (lang, im, exp_k, exp_g, exp_j) in [
+        ("hi", "brahmi-itrans", "𑀓", "𑀕", "𑀚"),
+        ("sa", "brahmi-itrans", "𑀓", "𑀕", "𑀚"),
+        ("ks", "sharada-itrans", "𑆑", "𑆓", "𑆘"),
+        ("sa", "sharada-itrans", "𑆑", "𑆓", "𑆘"),
+        ("mr", "modi-itrans", "𑘎", "𑘐", "𑘕"),
+        ("sa", "grantha-itrans", "𑌕", "𑌗", "𑌜"),
     ] {
-        let got = eval_sequences(repo, lang, im, &[&["g", "H", "a"], &["j", "H", "a"]]).unwrap();
-        assert_eq!(got[0], exp_g, "{lang}-{im} gHa");
-        assert_eq!(got[1], exp_j, "{lang}-{im} jHa");
+        let got = eval_sequences(
+            repo,
+            lang,
+            im,
+            &[&["k", "a"], &["g", "H", "a"], &["j", "H", "a"]],
+        )
+        .unwrap();
+        assert_eq!(got[0], exp_k, "{lang}-{im} ka");
+        assert_eq!(got[1], exp_g, "{lang}-{im} gHa");
+        assert_eq!(got[2], exp_j, "{lang}-{im} jHa");
     }
 
     // Regression: typing M must commit 'ं' immediately (filter == 0) without lingering in preedit.

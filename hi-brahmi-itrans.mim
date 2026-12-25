@@ -225,7 +225,7 @@ typing \"har..\" produces \"𑀳𑀭𑁇\", not \"𑀳𑀭𑁆𑁇\".")
 ((KP_9) "𑁯"))
 
 (dependent
-("a" (delete @-) "")
+("a" (delete @-))
 ("aa" (delete @-) "𑀸")
 ("A" (delete @-) "𑀸")
 ("i" (delete @-) "𑀺")
